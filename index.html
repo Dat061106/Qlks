@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Khách Sạn</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 15px; background: #f4f4f9; }
+        h2 { color: #333; }
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
+        .room-card { padding: 15px; border-radius: 8px; text-align: center; color: white; font-weight: bold; }
+        .trong { background-color: #2ec4b6; }
+        .dang-o { background-color: #e71d36; }
+        .form-group { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input, button { width: 100%; padding: 10px; margin: 5px 0; box-sizing: border-box; }
+        button { background: #011627; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>Sơ Đồ Phòng Khách Sạn</h2>
+    <div class="room-grid" id="roomGrid"></div>
+
+    <div class="form-group">
+        <h3>Đặt Phòng (Check-in)</h3>
+        <input type="text" id="guestName" placeholder="Tên khách hàng">
+        <input type="number" id="roomNum" placeholder="Số phòng (VD: 101)">
+        <button onclick="checkIn()">Nhận Phòng</button>
+    </div>
+
+    <script>
+        let rooms = [
+            { id: 101, status: 'trong' }, { id: 102, status: 'dang-o' },
+            { id: 103, status: 'trong' }, { id: 104, status: 'trong' }
+        ];
+
+        function render() {
+            const grid = document.getElementById('roomGrid');
+            grid.innerHTML = '';
+            rooms.forEach(r => {
+                grid.innerHTML += `
+                    <div class="room-card ${r.status}">
+                        Phòng ${r.id}<br>
+                        <small>${r.status === 'trong' ? 'Trống' : 'Đang ở'}</small>
+                    </div>`;
+            });
+        }
+
+        function checkIn() {
+            const num = parseInt(document.getElementById('roomNum').value);
+            const room = rooms.find(r => r.id === num);
+            if (room && room.status === 'trong') {
+                room.status = 'dang-o';
+                render();
+                alert('Đặt phòng thành công!');
+            } else {
+                alert('Phòng không tồn tại hoặc đã có khách!');
+            }
+        }
+        render();
+    </script>
+</body>
+</html>
