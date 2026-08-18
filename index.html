@@ -3,59 +3,245 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Lý Khách Sạn</title>
+    <title>Quản Lý Khách Sạn Nâng Cao</title>
     <style>
-        body { font-family: Arial, sans-serif; padding: 15px; background: #f4f4f9; }
-        h2 { color: #333; }
-        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
-        .room-card { padding: 15px; border-radius: 8px; text-align: center; color: white; font-weight: bold; }
-        .trong { background-color: #2ec4b6; }
-        .dang-o { background-color: #e71d36; }
-        .form-group { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        input, button { width: 100%; padding: 10px; margin: 5px 0; box-sizing: border-box; }
-        button { background: #011627; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 15px; background: #f0f2f5; margin: 0; }
+        h2, h3 { color: #1a252f; margin-top: 0; }
+        
+        .grid-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .room-card { padding: 15px; border-radius: 8px; text-align: center; color: white; font-weight: bold; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .trong { background-color: #2ecc71; }
+        .dang-o { background-color: #e74c3c; }
+        
+        .section-box { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        input, select, button { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        button { background: #3498db; color: white; border: none; font-weight: bold; cursor: pointer; }
+        button.btn-danger { background: #e74c3c; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 13px; }
+        th { background-color: #f8f9fa; }
     </style>
 </head>
 <body>
-    <h2>Sơ Đồ Phòng Khách Sạn</h2>
-    <div class="room-grid" id="roomGrid"></div>
 
-    <div class="form-group">
-        <h3>Đặt Phòng (Check-in)</h3>
-        <input type="text" id="guestName" placeholder="Tên khách hàng">
-        <input type="number" id="roomNum" placeholder="Số phòng (VD: 101)">
-        <button onclick="checkIn()">Nhận Phòng</button>
+    <h2>Hệ Thống Quản Lý Khách Sạn</h2>
+
+    <!-- SƠ ĐỒ PHÒNG -->
+    <div class="section-box">
+        <h3>Sơ Đồ Phòng</h3>
+        <div class="grid-rooms" id="roomGrid"></div>
+    </div>
+
+    <!-- MODULE 1: ĐẶT PHÒNG & THÊM KHÁCH HÀNG -->
+    <div class="section-box">
+        <h3>1. Check-in & Khách Hàng</h3>
+        <input type="text" id="custName" placeholder="Họ và tên khách hàng">
+        <input type="text" id="custCCCD" placeholder="Số CCCD/CMND">
+        <input type="text" id="custPhone" placeholder="Số điện thoại">
+        <select id="selectRoomCheckin">
+            <!-- Danh sách phòng trống sẽ tự động hiển thị ở đây -->
+        </select>
+        <button onclick="checkIn()">Xác Nhận Nhận Phòng</button>
+    </div>
+
+    <!-- MODULE 2: GỌI DỊCH VỤ & ĐỒ DÙNG -->
+    <div class="section-box">
+        <h3>2. Thêm Dịch Vụ & Vật Dụng</h3>
+        <select id="selectRoomService">
+            <!-- Danh sách phòng đang có khách -->
+        </select>
+        <select id="selectService">
+            <option value="Water|10000">Nước suối (10.000 VNĐ)</option>
+            <option value="Noodle|20000">Mì ly (20.000 VNĐ)</option>
+            <option value="Beer|25000">Bia Heineken (25.000 VNĐ)</option>
+            <option value="Laundry|30000">Giặt ủi quần áo (30.000 VNĐ/kg)</option>
+            <option value="Towel|50000">Đền đền khăn tắm làm hỏng (50.000 VNĐ)</option>
+        </select>
+        <input type="number" id="serviceQty" placeholder="Số lượng" value="1" min="1">
+        <button onclick="addService()">Thêm Vào Phòng</button>
+    </div>
+
+    <!-- MODULE 3: THANH TOÁN & TRẢ PHÒNG -->
+    <div class="section-box">
+        <h3>3. Trả Phòng & Thanh Toán (Check-out)</h3>
+        <select id="selectRoomCheckout" onchange="previewBill()">
+            <!-- Danh sách phòng đang có khách -->
+        </select>
+        <div id="billDetail"></div>
+        <button class="btn-danger" onclick="checkOut()">Thanh Toán & Trả Phòng</button>
+    </div>
+
+    <!-- DANH SÁCH KHÁCH HÀNG -->
+    <div class="section-box">
+        <h3>Danh Sách Khách Hàng Lưu Trụ</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Họ Tên</th>
+                    <th>CCCD</th>
+                    <th>SĐT</th>
+                    <th>Phòng</th>
+                </tr>
+            </thead>
+            <tbody id="customerTable"></tbody>
+        </table>
     </div>
 
     <script>
+        // Khởi tạo dữ liệu mẫu
         let rooms = [
-            { id: 101, status: 'trong' }, { id: 102, status: 'dang-o' },
-            { id: 103, status: 'trong' }, { id: 104, status: 'trong' }
+            { id: 101, type: 'Đơn', price: 300000, status: 'trong', guest: null, services: [] },
+            { id: 102, type: 'Đơn', price: 300000, status: 'trong', guest: null, services: [] },
+            { id: 201, type: 'Đôi VIP', price: 500000, status: 'trong', guest: null, services: [] },
+            { id: 202, type: 'Đôi VIP', price: 500000, status: 'trong', guest: null, services: [] }
         ];
 
+        let customers = [];
+
         function render() {
+            // Render sơ đồ phòng
             const grid = document.getElementById('roomGrid');
             grid.innerHTML = '';
+            
+            const selectCheckin = document.getElementById('selectRoomCheckin');
+            const selectService = document.getElementById('selectRoomService');
+            const selectCheckout = document.getElementById('selectRoomCheckout');
+
+            selectCheckin.innerHTML = '<option value="">-- Chọn phòng trống --</option>';
+            selectService.innerHTML = '<option value="">-- Chọn phòng đang ở --</option>';
+            selectCheckout.innerHTML = '<option value="">-- Chọn phòng thanh toán --</option>';
+
             rooms.forEach(r => {
+                // Thẻ phòng
                 grid.innerHTML += `
                     <div class="room-card ${r.status}">
                         Phòng ${r.id}<br>
-                        <small>${r.status === 'trong' ? 'Trống' : 'Đang ở'}</small>
+                        <small>${r.type}</small><br>
+                        <small>${r.status === 'trong' ? 'Trống' : r.guest.name}</small>
                     </div>`;
+
+                // Cập nhật các ô chọn (Dropdown)
+                if (r.status === 'trong') {
+                    selectCheckin.innerHTML += `<option value="${r.id}">Phòng ${r.id} (${r.type})</option>`;
+                } else {
+                    selectService.innerHTML += `<option value="${r.id}">Phòng ${r.id} - ${r.guest.name}</option>`;
+                    selectCheckout.innerHTML += `<option value="${r.id}">Phòng ${r.id} - ${r.guest.name}</option>`;
+                }
+            });
+
+            // Render bảng khách hàng
+            const table = document.getElementById('customerTable');
+            table.innerHTML = '';
+            customers.forEach(c => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${c.name}</td>
+                        <td>${c.cccd}</td>
+                        <td>${c.phone}</td>
+                        <td>${c.roomId}</td>
+                    </tr>`;
             });
         }
 
         function checkIn() {
-            const num = parseInt(document.getElementById('roomNum').value);
-            const room = rooms.find(r => r.id === num);
-            if (room && room.status === 'trong') {
-                room.status = 'dang-o';
-                render();
-                alert('Đặt phòng thành công!');
-            } else {
-                alert('Phòng không tồn tại hoặc đã có khách!');
+            const name = document.getElementById('custName').value.trim();
+            const cccd = document.getElementById('custCCCD').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const roomId = parseInt(document.getElementById('selectRoomCheckin').value);
+
+            if (!name || !cccd || !roomId) {
+                alert('Vui lòng nhập đầy đủ Tên, CCCD và chọn Phòng!');
+                return;
             }
+
+            const room = rooms.find(r => r.id === roomId);
+            const guest = { name, cccd, phone, roomId };
+
+            room.status = 'dang-o';
+            room.guest = guest;
+            customers.push(guest);
+
+            // Clear input
+            document.getElementById('custName').value = '';
+            document.getElementById('custCCCD').value = '';
+            document.getElementById('custPhone').value = '';
+
+            render();
+            alert(`Check-in thành công cho phòng ${roomId}!`);
         }
+
+        function addService() {
+            const roomId = parseInt(document.getElementById('selectRoomService').value);
+            const serviceData = document.getElementById('selectService').value.split('|');
+            const qty = parseInt(document.getElementById('serviceQty').value);
+
+            if (!roomId || !qty) {
+                alert('Vui lòng chọn phòng và số lượng!');
+                return;
+            }
+
+            const room = rooms.find(r => r.id === roomId);
+            const name = serviceData[0];
+            const price = parseInt(serviceData[1]);
+
+            room.services.push({ name, price, qty, total: price * qty });
+            render();
+            alert(`Đã thêm dịch vụ vào phòng ${roomId}!`);
+        }
+
+        function previewBill() {
+            const roomId = parseInt(document.getElementById('selectRoomCheckout').value);
+            const billDiv = document.getElementById('billDetail');
+            
+            if (!roomId) {
+                billDiv.innerHTML = '';
+                return;
+            }
+
+            const room = rooms.find(r => r.id === roomId);
+            let serviceSum = 0;
+            let serviceHtml = '';
+
+            room.services.forEach(s => {
+                serviceSum += s.total;
+                serviceHtml += `<li>${s.name} x${s.qty}: ${s.total.toLocaleString()} VNĐ</li>`;
+            });
+
+            const totalAmount = room.price + serviceSum;
+
+            billDiv.innerHTML = `
+                <div style="background:#f9f9f9; padding:10px; margin:10px 0; border-radius:5px;">
+                    <p><b>Khách hàng:</b> ${room.guest.name}</p>
+                    <p><b>Tiền phòng:</b> ${room.price.toLocaleString()} VNĐ</p>
+                    <p><b>Dịch vụ/Đồ dùng sử dụng:</b></p>
+                    <ul>${serviceHtml || 'Không sử dụng dịch vụ nào'}</ul>
+                    <hr>
+                    <p style="color:red;"><b>Tổng tiền thanh toán: ${totalAmount.toLocaleString()} VNĐ</b></p>
+                </div>`;
+        }
+
+        function checkOut() {
+            const roomId = parseInt(document.getElementById('selectRoomCheckout').value);
+            if (!roomId) return;
+
+            const room = rooms.find(r => r.id === roomId);
+            
+            // Xóa khách khỏi danh sách
+            customers = customers.filter(c => c.roomId !== roomId);
+            
+            // Reset trạng thái phòng
+            room.status = 'trong';
+            room.guest = null;
+            room.services = [];
+
+            document.getElementById('billDetail').innerHTML = '';
+            render();
+            alert(`Thanh toán thành công cho phòng ${roomId}!`);
+        }
+
+        // Chạy lần đầu
         render();
     </script>
 </body>
